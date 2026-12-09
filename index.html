@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="color-scheme" content="light" />
+  <title>LabaLoop — Secure Account Verification</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <style>
+    :root {
+      --aqua: #00C9C1;
+      --aqua-dark: #008B85;
+      --black: #111111;
+      --navy: #0B2239;
+      --muted: #5A6C73;
+      --bg: #F8FBFF;
+      --line: #E2E8F0;
+      --error-bg: #FEF2F2;
+      --error-text: #B91C1C;
+      --ok-bg: #E4FAF8;
+      --ok-text: #065F5B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--navy);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 14px 36px rgba(11, 34, 57, 0.08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--navy);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--aqua-dark);
+      background: var(--ok-bg);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+      color: var(--navy);
+    }
+    p.sub {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .notice {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .notice.error { background: var(--error-bg); color: var(--error-text); }
+    .notice.ok { background: var(--ok-bg); color: var(--ok-text); }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .input-wrap { position: relative; margin-bottom: 14px; }
+    input {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      padding: 10px 14px;
+      font-size: 15px;
+      color: var(--navy);
+      background: #FFFFFF;
+      outline: none;
+    }
+    input:focus { border-color: var(--aqua-dark); box-shadow: 0 0 0 3px rgba(0, 201, 193, 0.18); }
+    .toggle-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--aqua-dark);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .reqs {
+      font-size: 12px;
+      color: var(--muted);
+      margin: -6px 0 14px;
+      line-height: 1.5;
+    }
+    .reqs .met { color: var(--ok-text); font-weight: 600; }
+    button.primary {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: var(--black);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .steps {
+      margin: 14px 0 0;
+      padding: 14px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--navy);
+    }
+    .footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      color: #64748B;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <div class="brand" aria-label="LabaLoop">
+      <div style="display:inline-flex;flex-direction:column;align-items:flex-end;">
+        <span style="font-size:26px;font-weight:800;letter-spacing:-1.1px;line-height:1.1;color:#0B2239;">LabaLoop</span>
+        <svg width="58" height="9" viewBox="0 0 80 10" style="margin-top:-1px;margin-right:2px;" aria-hidden="true">
+          <path d="M3 6 C20 -2 32 14 48 6 C59 0 67 1 77 4" stroke="#00C9C1" stroke-width="5" stroke-linecap="round" fill="none" />
+        </svg>
+      </div>
+    </div>
+
+    <span id="badge" class="badge">Secure Authentication</span>
+    <h1 id="title">Verifying your link…</h1>
+    <p id="subtitle" class="sub">One moment while we check your LabaLoop authentication request.</p>
+
+    <div id="alert" class="notice hidden"></div>
+
+    <!-- Scanner-safe explicit confirmation step for token_hash links -->
+    <div id="confirm-box" class="hidden">
+      <button id="confirm-btn" class="primary" type="button">Continue</button>
+    </div>
+
+    <!-- Password setup / reset form -->
+    <form id="password-form" class="hidden" novalidate>
+      <label for="pw">New password</label>
+      <div class="input-wrap">
+        <input id="pw" type="password" autocomplete="new-password" placeholder="At least 10 characters" required />
+        <button id="toggle-pw" class="toggle-btn" type="button" aria-label="Show password">Show</button>
+      </div>
+      <div class="reqs" id="pw-reqs">
+        <span id="req-len">• At least 10 characters</span><br />
+        <span id="req-match">• Passwords match</span>
+      </div>
+      <label for="pw2">Confirm new password</label>
+      <div class="input-wrap">
+        <input id="pw2" type="password" autocomplete="new-password" placeholder="Re-enter your password" required />
+      </div>
+      <button id="pw-submit" class="primary" type="submit">Save password</button>
+    </form>
+
+    <!-- Recovery request fallback for expired/invalid links or direct forgot-password visit -->
+    <form id="recovery-form" class="hidden" novalidate>
+      <label for="rec-email">Email address</label>
+      <div class="input-wrap">
+        <input id="rec-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+      </div>
+      <button id="rec-submit" class="primary" type="submit">Send password reset email</button>
+    </form>
+
+    <!-- Application-specific continuation instructions -->
+    <div id="next-steps" class="steps hidden"></div>
+
+    <div class="footer">
+      LabaLoop Development Authentication Portal · Powered by Supabase Auth &amp; Brevo
+    </div>
+  </main>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://issbaprxbbkpehezbvad.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_hUDxXZ6j7n6R43FSyTwPsQ_aXD3cMf3';
+    const PORTAL_URL = window.location.origin + window.location.pathname;
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+
+    const $ = (id) => document.getElementById(id);
+    const show = (id) => $(id).classList.remove('hidden');
+    const hide = (id) => $(id).classList.add('hidden');
+
+    function setAlert(msg, tone = 'error') {
+      const el = $('alert');
+      if (!msg) { hide('alert'); return; }
+      el.textContent = msg;
+      el.className = `notice ${tone}`;
+      show('alert');
+    }
+
+    function setHeader(badge, title, subtitle) {
+      $('badge').textContent = badge;
+      $('title').textContent = title;
+      $('subtitle').textContent = subtitle;
+    }
+
+    function showContinuation(appHint, headline) {
+      const box = $('next-steps');
+      const map = {
+        admin: '<strong>Next step (LabaLoop Admin):</strong> Return to LabaLoop Admin Mobile or Admin Web, sign in with your email and new password, and enroll TOTP MFA when prompted.',
+        partner: '<strong>Next step (LabaLoop Partner):</strong> Open the LabaLoop Partner app and sign in with your email and new password to manage your laundry shop.',
+        customer: '<strong>Next step (LabaLoop Customer):</strong> Open the LabaLoop app and sign in with your verified email and password.',
+      };
+      box.innerHTML = `${headline ? `<div style="margin-bottom:8px;">${headline}</div>` : ''}${map[appHint] || map.customer}`;
+      show('next-steps');
+    }
+
+    // Parse query & hash safely without logging tokens
+    const qs = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+
+    const tokenHash = qs.get('token_hash');
+    const code = qs.get('code');
+    const type = (qs.get('type') || hash.get('type') || '').toLowerCase();
+    const appHint = (qs.get('app') || 'customer').toLowerCase();
+    const accessToken = hash.get('access_token');
+    const refreshToken = hash.get('refresh_token');
+    const errCode = qs.get('error_code') || hash.get('error_code') || qs.get('error') || hash.get('error');
+    const errDesc = qs.get('error_description') || hash.get('error_description');
+
+    // Clean sensitive token_hash, code, and hash parameters from browser history immediately
+    if (window.location.hash || qs.has('token_hash') || qs.has('code')) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // Password form UX
+    let pwVisible = false;
+    $('toggle-pw').addEventListener('click', () => {
+      pwVisible = !pwVisible;
+      $('pw').type = pwVisible ? 'text' : 'password';
+      $('pw2').type = pwVisible ? 'text' : 'password';
+      $('toggle-pw').textContent = pwVisible ? 'Hide' : 'Show';
+    });
+
+    function updatePwHints() {
+      const p1 = $('pw').value;
+      const p2 = $('pw2').value;
+      $('req-len').className = p1.length >= 10 ? 'met' : '';
+      $('req-match').className = p1.length > 0 && p1 === p2 ? 'met' : '';
+    }
+    $('pw').addEventListener('input', updatePwHints);
+    $('pw2').addEventListener('input', updatePwHints);
+
+    function openPasswordSetup(mode) {
+      hide('confirm-box');
+      hide('recovery-form');
+      if (mode === 'invite') {
+        setHeader('Invitation Accepted', 'Create your password', 'Set a strong password (at least 10 characters) to finish activating your LabaLoop account.');
+      } else {
+        setHeader('Password Recovery', 'Choose a new password', 'Enter a new password of at least 10 characters for your LabaLoop account.');
+      }
+      show('password-form');
+      $('password-form').onsubmit = async (e) => {
+        e.preventDefault();
+        setAlert('');
+        const p1 = $('pw').value;
+        const p2 = $('pw2').value;
+        if (p1.length < 10) { setAlert('Password must be at least 10 characters long.'); return; }
+        if (p1 !== p2) { setAlert('Passwords do not match.'); return; }
+        $('pw-submit').disabled = true;
+        $('pw-submit').textContent = 'Saving…';
+        try {
+          const { error } = await supabase.auth.updateUser({ password: p1 });
+          if (error) {
+            setAlert(error.message || 'Could not update password. Your link may have expired.');
+            $('pw-submit').disabled = false;
+            $('pw-submit').textContent = 'Save password';
+            return;
+          }
+          await supabase.auth.signOut();
+          hide('password-form');
+          setHeader(
+            mode === 'invite' ? 'Account Activated' : 'Password Updated',
+            mode === 'invite' ? 'Your account is ready' : 'Your password has been reset',
+            'Your password was confirmed by Supabase Authentication. You can now sign in with your new password.'
+          );
+          setAlert('Confirmed! Your previous recovery link is now closed for security.', 'ok');
+          showContinuation(appHint, '');
+        } catch {
+          setAlert('Network error while saving password. Please try again.');
+          $('pw-submit').disabled = false;
+          $('pw-submit').textContent = 'Save password';
+        }
+      };
+    }
+
+    function openRecoveryRequest(title, subtitle, errorMsg) {
+      hide('confirm-box');
+      hide('password-form');
+      setHeader('Recovery & Verification', title, subtitle);
+      if (errorMsg) setAlert(errorMsg, 'error');
+      show('recovery-form');
+      let cooldownUntil = 0;
+      $('recovery-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const now = Date.now();
+        if (now < cooldownUntil) {
+          setAlert(`Please wait ${Math.ceil((cooldownUntil - now) / 1000)} seconds before requesting another email.`);
+          return;
+        }
+        const email = $('rec-email').value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setAlert('Enter a valid email address.');
+          return;
+        }
+        $('rec-submit').disabled = true;
+        $('rec-submit').textContent = 'Sending…';
+        setAlert('');
+        try {
+          const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: PORTAL_URL });
+          cooldownUntil = Date.now() + 60_000;
+          if (error && /rate|limit|frequency/i.test(error.message || '')) {
+            setAlert('Too many requests. Please wait a minute before trying again.');
+          } else {
+            setAlert('If an account exists for that email, a LabaLoop password reset email has been sent via Brevo. Check your inbox and spam folder.', 'ok');
+          }
+        } catch {
+          setAlert('Unable to send email right now. Please check your internet connection.');
+        } finally {
+          $('rec-submit').disabled = false;
+          $('rec-submit').textContent = 'Send password reset email';
+        }
+      };
+    }
+
+    async function handleAuthenticatedResult(flowType) {
+      if (flowType === 'invite' || flowType === 'recovery') {
+        openPasswordSetup(flowType);
+        return;
+      }
+      if (flowType === 'email_change') {
+        setHeader('Email Updated', 'New email confirmed', 'Your new LabaLoop email address has been verified.');
+        setAlert('Email address change confirmed.', 'ok');
+        showContinuation(appHint, '');
+        return;
+      }
+      setHeader('Email Verified', 'Your email is verified', 'Your LabaLoop account email has been confirmed by Supabase Authentication.');
+      setAlert('Verification complete! You can now sign in to LabaLoop.', 'ok');
+      showContinuation(appHint, '');
+    }
+
+    async function boot() {
+      if (errCode) {
+        const msg = errDesc ? decodeURIComponent(errDesc.replace(/\+/g, ' ')) : 'This link is invalid, expired, or has already been used.';
+        openRecoveryRequest('Link expired or invalid', 'Authentication links are single-use and expire for your security. Request a fresh link below.', msg);
+        return;
+      }
+
+      // 1. Scanner-safe token_hash flow (requires explicit user click before verifyOtp)
+      if (tokenHash && type) {
+        const labels = {
+          signup: ['Verify Email', 'Verify your LabaLoop email', 'Click below to confirm your email address and activate your account.', 'Verify email'],
+          invite: ['Account Invitation', 'Accept your LabaLoop invitation', 'Click below to accept your invitation and create your initial password.', 'Accept invitation'],
+          recovery: ['Password Reset', 'Reset your LabaLoop password', 'Click below to verify your recovery link and choose a new password.', 'Continue to reset password'],
+          email_change: ['Email Change', 'Confirm your new email address', 'Click below to finalize your LabaLoop email address update.', 'Confirm email'],
+          magiclink: ['Secure Sign-In', 'Confirm your sign-in link', 'Click below to verify your sign-in link.', 'Confirm sign-in'],
+        };
+        const [b, t, s, btn] = labels[type] || ['Verification', 'Confirm your request', 'Click below to continue.', 'Continue'];
+        setHeader(b, t, s);
+        $('confirm-btn').textContent = btn;
+        show('confirm-box');
+        $('confirm-btn').onclick = async () => {
+          $('confirm-btn').disabled = true;
+          $('confirm-btn').textContent = 'Verifying…';
+          setAlert('');
+          const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+          if (error) {
+            openRecoveryRequest('Link expired or already used', 'For security, each LabaLoop link can only be used once. Request a new reset link below or ask your administrator for a fresh invitation.', error.message);
+            return;
+          }
+          await handleAuthenticatedResult(type);
+        };
+        return;
+      }
+
+      // 2. PKCE code exchange flow
+      if (code) {
+        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (error) {
+          openRecoveryRequest('Link expired or already used', 'This verification link is no longer valid.', error.message);
+          return;
+        }
+        await handleAuthenticatedResult(type || 'signup');
+        return;
+      }
+
+      // 3. Implicit hash token flow (#access_token=...&refresh_token=...)
+      if (accessToken && refreshToken) {
+        const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+        if (error) {
+          openRecoveryRequest('Session expired', 'Please request a new link below.', error.message);
+          return;
+        }
+        await handleAuthenticatedResult(type || 'signup');
+        return;
+      }
+
+      // 4. Direct browser visit (no token) -> offer password reset form
+      openRecoveryRequest('Reset your LabaLoop password', 'Enter your email address to receive a secure password reset link via Brevo.', '');
+    }
+
+    boot();
+  </script>
+</body>
+</html>
